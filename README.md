@@ -29,7 +29,14 @@ Open-wheelers, V8 touring cars, turbo street cars and go-karts. Nine tracks (inc
 
 Plug in an **Xbox or PlayStation controller** at any time — it's picked up automatically (with vibration).
 
-## 🆕 New in v1.9.10
+## 🆕 New in v1.9.11
+
+![Clean team radio](docs/screenshots/clean-radio.jpg)
+
+- **No more swearing:** rival team radio is clean in both voice and text. The separate "Clean" option has been removed.
+- Physics unchanged.
+
+## New in v1.9.10
 
 ![Tunnel floor](docs/screenshots/tunnel-floor.jpg)
 
@@ -270,7 +277,7 @@ Your opponent appears on track with their name above the car, and the live leade
 
 **Racing**
 - 🤖 **19 AI rivals** on five levels — Easy, Medium, Hard, Very Hard and **Death** (flat-out, no mistakes, late braking, hard defending). They overtake, defend, use DRS/ERS and make their own pit stops
-- 📻 **Rival team radio** — men and women drivers yell (and swear) at you when you hit them, pass them or hold them up. Voice + text, text only, clean or off
+- 📻 **Rival team radio** — men and women drivers yell at you when you hit them, pass them or hold them up. Voice + text, text only or off
 - 🚦 **Race weekend feel** — five-light starts, sector times (purple / green / yellow), fastest laps, chequered flag and points
 - 🛞 **Tyre strategy** — Soft, Medium, Hard, Intermediate and Full Wet, with wear that costs grip
 - 🔧 **Pit stops** — dive into the pit lane, the car drives the 80 km/h limiter to your garage and fits fresh tyres

@@ -377,7 +377,7 @@ if(isTouch)document.body.classList.add('touchdev');
 const SKEY='apexgp_settings_v1';
 let S=Object.assign({},DEFAULTS);
 try{const j=JSON.parse(localStorage.getItem(SKEY)||'{}');Object.assign(S,j);}catch(e){}
-if(isTouch&&!S.mob2){S.mob2=true;if((S.hudScale||100)<105)S.hudScale=110;}if(isTouch&&!S.mob3){S.mob3=true;if(S.touchSteer==="buttons")S.touchSteer="joystick";}if(isTouch&&!S.mob4){S.mob4=true;if((S.hudScale||100)>100)S.hudScale=100;}if(S.radio==null)S.radio="on";if(S.commentary==null)S.commentary="on";if(S.nameTags==null)S.nameTags=true;S.modelCredits="cc";/* five AI levels (the number underneath drives skill, grip, mistakes and racecraft) */const AI_LEVELS=[[40,"Easy"],[70,"Medium"],[92,"Hard"],[105,"Very Hard"],[125,"Death"]];const aiLevelName=d=>{let b=AI_LEVELS[0];for(const L of AI_LEVELS)if(Math.abs(L[0]-d)<Math.abs(b[0]-d))b=L;return b[1];};{let b=AI_LEVELS[1][0];for(const L of AI_LEVELS)if(Math.abs(L[0]-S.aiDiff)<Math.abs(b-S.aiDiff))b=L[0];S.aiDiff=b;}
+if(isTouch&&!S.mob2){S.mob2=true;if((S.hudScale||100)<105)S.hudScale=110;}if(isTouch&&!S.mob3){S.mob3=true;if(S.touchSteer==="buttons")S.touchSteer="joystick";}if(isTouch&&!S.mob4){S.mob4=true;if((S.hudScale||100)>100)S.hudScale=100;}if(S.radio==null||S.radio==="clean")S.radio="on";if(S.commentary==null)S.commentary="on";if(S.nameTags==null)S.nameTags=true;S.modelCredits="cc";/* five AI levels (the number underneath drives skill, grip, mistakes and racecraft) */const AI_LEVELS=[[40,"Easy"],[70,"Medium"],[92,"Hard"],[105,"Very Hard"],[125,"Death"]];const aiLevelName=d=>{let b=AI_LEVELS[0];for(const L of AI_LEVELS)if(Math.abs(L[0]-d)<Math.abs(b[0]-d))b=L;return b[1];};{let b=AI_LEVELS[1][0];for(const L of AI_LEVELS)if(Math.abs(L[0]-S.aiDiff)<Math.abs(b-S.aiDiff))b=L[0];S.aiDiff=b;}
 if(S.vclass==='street'){S.vclass='touring';S.carType='street';}if(!['f1','touring','kart','drift'].includes(S.vclass))S.vclass='f1';if(S.carType!=='street')S.carType='race';if(S.kartType!=='4')S.kartType='2';
 // touring has two car types: the supercharged V8 race car or the turbo street coupe
 const effCls=()=>S.vclass==='touring'&&S.carType==='street'?'street':(S.vclass==='kart'&&S.kartType==='4'?'kart4':S.vclass);
@@ -549,7 +549,7 @@ const SETTINGS_TABS=[
  {name:'Gameplay',rows:[
   {k:'commentary',label:'Race Commentary',opts:[['on','Voice + Text'],['text','Text Only'],['off','Off']],desc:'An announcer calls overtakes, your rival and the final lap.'},
   {k:'nameTags',label:'Driver Names Over Cars',opts:ON_OFF,desc:'Name tags above nearby cars. Your rival is shown in red.'},
-  {k:'radio',label:'Rival Team Radio',opts:[['on','Voice + Text'],['text','Text Only'],['clean','Clean (no swearing)'],['off','Off']],desc:'Rival drivers (men and women) yell at you over team radio when you hit them, pass them or hold them up. Voice + Text and Text Only include real swearing; Clean has none.'},
+  {k:'radio',label:'Rival Team Radio',opts:[['on','Voice + Text'],['text','Text Only'],['off','Off']],desc:'Rival drivers (men and women) yell at you over team radio when you hit them, pass them or hold them up. Choose voice and text, text only, or off.'},
   {k:'aiDiff',label:'AI Difficulty',opts:AI_LEVELS,desc:'Easy: relaxed, makes mistakes. Medium: club racers. Hard: quick and tidy. Very Hard: pros on the limit. Death: flat-out real racing, no mistakes, brakes late, defends hard.'},
   {k:'laps',label:'Race Distance (Laps)',range:[1,50,1],desc:'Number of laps for Grand Prix sessions.'},
   {k:'aiCount',label:'AI Opponents',range:[0,19,1],desc:'Number of AI cars on the grid.'},
@@ -3673,11 +3673,10 @@ function drawMinimap(){
 let towerT=0,msgT=0,fpsAcc=0,fpsN=0;
 /* ===== Rival team radio: AI drivers yell at you ===== */
 const RADIO_LINES={
-  crash:["What the {F} was that?!","Are you {B} blind, number {N}?!","You absolute {D}! You just punted me!","Learn to {F} drive!","Number {N} just hit me! Black flag that {D}!","Are you kidding me?! That's a {S} move!","Unbelievable. Absolute {D}.","Ten seconds for that {D}, I swear to God!","Oh, {S}! My car's wrecked!","{FU} off, number {N}! What was that?!"],
-  passed:["Where the {F} did they come from?!","{S}! Number {N} is past!","No, no, no! I've been mugged off!","That was {B} lucky, I'll have them back.","Give me more power, I'm getting eaten alive out here!","Dive-bombing everyone, the {D}!","I'm coming for you, number {N}. Watch your mirrors."],
-  taunt:["See ya, number {N}!","Too slow. Too {B} slow.","Enjoy the view of my gearbox, {D}.","That's how you overtake, {D}.","Easy. Is number {N} even trying?","Bye bye! Ha!"],
-  blocked:["Move over, you {D}!","They're weaving! That's {B} illegal!","Blue flags? Anyone? Get this {D} out of my way!","Pick a {F} line!","Number {N} is holding me up, this is {S}!","I'm faster, let me {F} through!"]};
-const RADIO_SW={F:['fucking',''],FU:['Fuck','Back'],B:['bloody',''],S:['shit','rubbish'],D:['dickhead','clown']};
+  crash:["What on earth was that?!","Are you blind, number {N}?!","You absolute clown! You just punted me!","Learn to drive!","Number {N} just hit me! Black flag that clown!","Are you kidding me?! That's a rubbish move!","Unbelievable. Absolute clown.","Ten seconds for that clown, surely!","Oh no! My car's wrecked!","Back off, number {N}! What was that?!"],
+  passed:["Where did they come from?!","Rubbish! Number {N} is past!","No, no, no! I've been mugged off!","That was so lucky, I'll have them back.","Give me more power, I'm getting eaten alive out here!","Dive-bombing everyone, the clown!","I'm coming for you, number {N}. Watch your mirrors."],
+  taunt:["See ya, number {N}!","Too slow. Way too slow.","Enjoy the view of my gearbox, clown.","That's how you overtake, mate.","Easy. Is number {N} even trying?","Bye bye! Ha!"],
+  blocked:["Move over, you clown!","They're weaving! That's totally illegal!","Blue flags? Anyone? Get this clown out of my way!","Pick a line!","Number {N} is holding me up, this is rubbish!","I'm faster, let me through!"]};
 const FEMALE_FIRST=new Set(['Sofia','Mia','Priya','Isla','Yuki','Chloe']);
 const isFemale=c=>FEMALE_FIRST.has(String(c.name).split(' ')[0]);
 /* voices: prefer the natural/neural voices (Edge "Online (Natural)", Google, Siri...) so drivers sound like people, not robots */
@@ -3692,12 +3691,12 @@ function radioCrackle(t0,len){try{const x=AU.ctx;const n=Math.floor(x.sampleRate
   const src=x.createBufferSource();src.buffer=b;const bp=x.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=1.2;const g=x.createGain();g.gain.setValueAtTime(0.06,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+len);src.connect(bp);bp.connect(g);g.connect(x.destination);src.start(t0);}catch(e){}}
 function radioSpeak(txt,c,kind){if(S.radio==='text'||!window.speechSynthesis)return;try{if(!VOICES.any.length)loadVoices();
   const fem=isFemale(c);const list=(fem?VOICES.f:VOICES.m);const pick=list.length?list[c.i%list.length]:(VOICES.any.length?VOICES.any[c.i%VOICES.any.length]:null);
-  /* voice engines (Android Google TTS, online voices) bleep words they recognise, so speak sound-alike spellings; the subtitle keeps the real words */const said=txt.replace(/\bfucking\b/gi,'fuhkin').replace(/\bfuck\b/gi,'fuhk').replace(/\bshit\b/gi,'shitt').replace(/\bdickhead\b/gi,'dik hed');const u=new SpeechSynthesisUtterance(said);if(pick){u.voice=pick;u.lang=pick.lang;}
+  const u=new SpeechSynthesisUtterance(txt);if(pick){u.voice=pick;u.lang=pick.lang;}
   /* only nudge pitch when we could not find a voice of the right gender; big pitch/rate changes are what make TTS sound robotic */
   const gOk=list.length>0;u.pitch=gOk?1+(((c.i*37)%7)-3)*0.02:(fem?1.3:0.8);u.rate=kind==='crash'?1.12:1.04;u.volume=1;
   speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}let radioEl=null,radioT=0,radioGlobal=0,radioLastPos=0,radioBlockT=0,radioPosT=0;
-function radioLine(kind){const L=RADIO_LINES[kind];const clean=S.radio==='clean';
-  return L[Math.floor(Math.random()*L.length)].replace(/\{(FU|[FBSD])\}/g,(m,k)=>RADIO_SW[k][clean?1:0]).replace(/\{N\}/g,String(player?player.num:7)).replace(/\s+([!?.,])/g,'$1').replace(/\s{2,}/g,' ');}
+function radioLine(kind){const L=RADIO_LINES[kind];
+  return L[Math.floor(Math.random()*L.length)].replace(/\{N\}/g,String(player?player.num:7)).replace(/\s+([!?.,])/g,'$1').replace(/\s{2,}/g,' ');}
 function radioEvent(kind,c,force){if(!race||!c||c.isPlayer||c.remote||S.radio==='off'||state!=='race')return;const now=race.t;
   if(!force&&(now<radioGlobal||now<(c.radioT||0)))return;if(!force&&kind!=='crash'&&Math.random()>(race.aiD>=115?0.85:0.5))return;
   radioGlobal=now+5;c.radioT=now+12;const txt=radioLine(kind);
