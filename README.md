@@ -29,7 +29,15 @@ Open-wheelers, V8 touring cars, turbo street cars and go-karts. Nine tracks (inc
 
 Plug in an **Xbox or PlayStation controller** at any time — it's picked up automatically (with vibration).
 
-## 🆕 New in v1.9.11
+## 🆕 New in v1.9.12
+
+![Drifting](docs/screenshots/drift-handling.jpg)
+
+- **GT3 turns tighter:** more steering lock at speed and a little more front grip.
+- **Tighter drifting:** the car reacts faster to steering, holds its slide angle with the wheel centred and the drift button held, counter-steer is quicker, and it straightens cleanly on release.
+- These are handling changes for the GT3 and drift cars.
+
+## New in v1.9.11
 
 ![Clean team radio](docs/screenshots/clean-radio.jpg)
 

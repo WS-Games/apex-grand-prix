@@ -2218,7 +2218,7 @@ let JDM_TEX=null;
       if(t.BODY&&t.W.FL&&t.W.RL)MODELS[k]=t;if(Object.keys(MODELS).length===Object.keys(M).length)setTimeout(()=>{try{if(state==='menu')showMenuCars();}catch(e){}},0);},e=>console.warn('model '+k,e));}catch(e){console.warn('model '+k,e);}}})();
 const MODEL_INFO={supra:{cls:'street',exh:[{p:[0.42,0.27,-2.15],d:[0,0,-1]},{p:[0.25,0.27,-2.15],d:[0,0,-1]}]},s14:{cls:'street',exh:[{p:[0.45,0.25,-2.12],d:[0,0,-1]}]},f1:{cls:'f1',helmet:[0,0.7,-0.42],exh:[{p:[0,0.46,-2.2],d:[0,0,-1]}]},
   gt3:{cls:'touring',helmet:[0.31,0.86,-0.1],exh:[{p:[-0.78,0.42,-2.36],d:[0,0,-1]},{p:[0.78,0.42,-2.36],d:[0,0,-1]}]}};
-const LIVERY_N=8;if(window.APEX_MODELS){const tp=CLASSES.touring.phys;tp.cl*=1.12;tp.m*=0.98;tp.rearGrip=1.06;tp.noDrift=true;}
+const LIVERY_N=8;if(window.APEX_MODELS){const tp=CLASSES.touring.phys;tp.cl*=1.12;tp.m*=0.98;tp.rearGrip=1.07;tp.frontGrip=1.05;tp.noDrift=true;}
 /* every class: planted rear and a gentle yaw limit so nothing slides out of control (Stability Control setting still tightens it further) */
 /* DRIFT class: light, powerful, loose rear, huge steering lock, counter-steer help; only in the Drift career */
 CLASSES.drift={name:'Drift Car',maxAI:0,phys:Object.assign({},CLASSES.street.phys,{m:1250,a:1.3,b:1.25,Iz:1450,muScale:0.95,power:440000,peakT:600,maxSteer:0.8,steerV:70,rearGrip:0.8,cd:0.36,noDrift:false,drift:true}),cams:JSON.parse(JSON.stringify(CLASSES.street.cams)),chase:CLASSES.street.chase.slice()};
@@ -2618,7 +2618,7 @@ class Car{
     const down=cl*vx*vx,W=P.m*P.g;
     const tr=clamp(P.m*c.axS*P.h/P.L,-0.35*W,0.35*W);
     const FzF=Math.max(W*0.05,W*P.b/P.L+down*P.aeroF-tr),FzR=Math.max(W*0.05,W*P.a/P.L+down*(1-P.aeroF)+tr);
-    const capF=mu*FzF,capR=mu*FzR*1.12; // wider rears: understeer before oversteer
+    const capF=mu*FzF*(P.frontGrip||1),capR=mu*FzR*1.12; // wider rears: understeer before oversteer
     // engine
     let Fdrive=0;c.limiter=false;
     const ratio=c.gear>0?GEARS[c.gear-1]:(c.gear<0?GEARS[0]:0);
@@ -2669,11 +2669,15 @@ class Car{
     // stability control: cap yaw rate to what the tyres can hold and bleed off sideways slide
     if((c.stab||P.noDrift)&&c.vx>5){const ayMax=mu*(P.g+down/P.m);const rMax=ayMax/c.vx*(c.stab?1.12:1.4)+0.06;if(Math.abs(c.r)>rMax)c.r+=(Math.sign(c.r)*rMax-c.r)*Math.min(1,dt*40);const bmax=Math.tan(0.03)*c.vx;if(Math.abs(c.vy)>bmax)c.vy-=(c.vy-Math.sign(c.vy)*bmax)*Math.min(1,dt*25);}
     if(P.drift&&c.driftMode&&c.isPlayer){const sp0=Math.max(c.spKeep||0,Math.hypot(c.vx,c.vy));let beta=Math.atan2(c.vy,Math.max(c.vx,0.5));
-      const st=c.driftSteer||0;const rT=-st*(1.25+Math.min(0.9,sp0/40))+(c.driftHold?Math.sign(beta||-st)*0.25:0);c.r+=(rT-c.r)*Math.min(1,dt*2.6);
-      const pull=c.driftHold?0.45+(1-c.throttle)*0.6:2.2;beta-=Math.sign(beta)*Math.min(Math.abs(beta),pull*dt);beta=clamp(beta,-1.05,1.05);
+      const st=c.driftSteer||0;let rT=-st*(1.25+Math.min(0.9,sp0/40));
+      if(st*beta<0)rT*=1.1; /* counter-steer bites harder */else rT*=1-0.6*clamp((Math.abs(beta)-0.55)/0.35,0,1); /* settles at a steady angle instead of over-rotating */
+      const hold=c.driftHold&&Math.abs(st)<0.15&&c.dBeta!=null; /* button held, wheel centred: keep the angle */
+      if(hold)rT=-Math.sign(c.dBeta)*0.55*Math.min(1,Math.abs(c.dBeta)/0.3);else if(c.driftHold)rT+=Math.sign(beta||-st)*0.25;
+      c.r+=(rT-c.r)*Math.min(1,dt*5.5);
+      const pull=c.driftHold?0.45+(1-c.throttle)*0.6:3.2;if(hold)beta=c.dBeta*(1-dt*0.3*(1.4-c.throttle));else beta-=Math.sign(beta)*Math.min(Math.abs(beta),pull*dt);beta=clamp(beta,-0.95,0.95);c.dBeta=beta;
       let sp=sp0*(1-dt*(0.05+0.2*Math.abs(Math.sin(beta))*(1-c.throttle*0.6)))+c.throttle*P.power/(P.m*Math.max(sp0,10))*0.3*dt;sp=Math.min(sp,P.vmax*0.6,sp0);
-      c.vx=sp*Math.cos(beta);c.vy=sp*Math.sin(beta);c.spKeep=sp;if(!c.driftHold&&Math.abs(beta)<0.07){c.driftMode=false;c.spKeep=0;}}
-    else c.spKeep=0;
+      c.vx=sp*Math.cos(beta);c.vy=sp*Math.sin(beta);c.spKeep=sp;if(!c.driftHold&&Math.abs(beta)<0.07){c.driftMode=false;c.spKeep=0;c.dBeta=null;c.r*=0.35;c.vy*=0.3;}}
+    else{c.spKeep=0;c.dBeta=null;}
     c.axS=lerp(c.axS,axI,0.04);c.ayS=lerp(c.ayS,ayI,0.04);
     // integrate
     const sh=Math.sin(c.heading),ch=Math.cos(c.heading);
@@ -3455,11 +3459,11 @@ function playerControl(c,dt){
   if(PHYS.drift){const hb=keys.has('Space')||!!Input.drift||(brk>0.25&&Math.abs(steer)>0.12);const sp=Math.hypot(c.vx,c.vy);if(hb&&sp>9&&c.vx>4)c.driftMode=true;c.driftHold=hb;if(c.driftMode){brk=Math.min(brk,0.08);if(S.gearbox==='auto'&&c.gear===-1)c.gear=1;}c.driftSteer=steer;}
   c.throttle=thr;c.brake=brk;
   const v=Math.abs(c.vx);let maxD=PHYS.maxSteer/(1+v/PHYS.steerV);
-  if(v>5){const mu=COMPOUNDS[c.tyre].mu*PHYS.muScale*WG[S.weather][c.tyre]*c.surfMu;const clb=PHYS.cl*(VCLASS==='f1'?1+0.45*clamp((v-80.5)/22,0,1):1);const am=mu*(9.81+clb*v*v/PHYS.m);const hv=(VCLASS==='f1'||isKart(VCLASS))?1:1.2;maxD=Math.min(maxD,PHYS.L*am/(v*v)*(S.steerAssist?1.05:1.3)*hv+(S.steerAssist?0.03:0.045)*hv);}
+  if(v>5){const mu=COMPOUNDS[c.tyre].mu*PHYS.muScale*WG[S.weather][c.tyre]*c.surfMu;const clb=PHYS.cl*(VCLASS==='f1'?1+0.45*clamp((v-80.5)/22,0,1):1);const am=mu*(9.81+clb*v*v/PHYS.m);const hv=(VCLASS==='f1'||isKart(VCLASS))?1:(VCLASS==='touring'?1.5:1.2);maxD=Math.min(maxD,PHYS.L*am/(v*v)*(S.steerAssist?1.05:1.3)*hv+(S.steerAssist?0.03:0.045)*hv);}
   c.stab=S.stability;let dExtra=0;
   if(PHYS.drift){c.stab=false;maxD=PHYS.maxSteer/(1+v/PHYS.steerV);const beta=Math.atan2(c.vy,Math.max(Math.abs(c.vx),3));dExtra=clamp(beta*0.65,-0.5,0.5)*(1-Math.min(1,Math.abs(steer)*0.6));}
   /* the faster you go, the more gradually the wheels turn: weighted turn-in, no darting sideways on a quick flick */
-  const srate=PHYS.drift?6:3.2/(1+v/28);const tgt=-steer*maxD+dExtra+c.dmgPull*c.dmg*0.025;c.delta+=clamp(tgt-c.delta,-srate*dt,srate*dt);
+  const srate=PHYS.drift?9:3.2/(1+v/28);const tgt=-steer*maxD+dExtra+c.dmgPull*c.dmg*0.025;c.delta+=clamp(tgt-c.delta,-srate*dt,srate*dt);
   // ERS
   if(S.ersAssist){const gap=intervalAhead(c);if(c.battery<0.15*4e6)c.ersMode=0;else if((gap!==null&&gap<1.0)||c.drsAvail)c.ersMode=3;else c.ersMode=c.battery>0.5*4e6?2:1;}
   if(Input.overtake&&c.battery>0)c.ersMode=3;else if(!S.ersAssist&&c.ersMode===3)c.ersMode=2;
